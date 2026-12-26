@@ -502,7 +502,7 @@
     }
 
     /* =========================================
-       3. معرض الصور المعلق على الحبل (Auto-Scrolling Clothesline)
+       3. معرض الصور المعلق على الحبل (Auto-Scrolling Clothesline + Drag)
        ========================================= */
     #gallery-section {
       padding: 84px 0 92px;
@@ -532,6 +532,13 @@
       overflow: hidden;
       padding: 28px 0 36px;
       direction: ltr; /* مهم جداً عشان الحركة لليمين تكون ناعمة ومتصلة */
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .clothesline-viewport.dragging {
+      cursor: grabbing;
     }
 
     /* الحبل المعلق بالأعلى مع لمبات إضاءة دافئة صغيرة */
@@ -583,29 +590,14 @@
       50% { opacity: 1; transform: scale(1.15); }
     }
 
-    /* مسار الصور المتحرك لليمين تلقائياً */
+    /* مسار الصور المتحرك لليمين تلقائياً (يُدار بـ JS للسحب والرجوع السلس) */
     .marquee-track {
       display: flex;
       width: max-content;
       align-items: flex-start;
       gap: 26px;
       padding: 18px 13px 12px;
-      animation: scrollRight 68s linear infinite;
       will-change: transform;
-    }
-
-    .clothesline-viewport:hover .marquee-track,
-    .clothesline-viewport.paused .marquee-track {
-      animation-play-state: paused;
-    }
-
-    @keyframes scrollRight {
-      0% {
-        transform: translateX(-50%);
-      }
-      100% {
-        transform: translateX(0%);
-      }
     }
 
     .polaroid {
@@ -618,6 +610,7 @@
       box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42);
       transform-origin: top center;
       transition: transform 0.35s ease, box-shadow 0.35s ease;
+      cursor: pointer;
     }
 
     .polaroid:nth-child(odd) {
@@ -672,6 +665,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
     }
 
     .polaroid-caption {
@@ -679,6 +673,131 @@
       text-align: center;
       font-family: var(--font-serif-ar);
       font-size: 1.05rem;
+      color: #3a1922;
+      direction: rtl;
+    }
+
+    /* نافذة تكبير الكارت الأبيض في منتصف الشاشة */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(16, 4, 8, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .lightbox-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-card {
+      position: relative;
+      width: min(50vw, 440px);
+      min-width: 270px;
+      max-height: 85vh;
+      background: #fffdf8;
+      padding: 16px 16px 24px;
+      border-radius: 10px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+      transform: scale(0.92);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lightbox-overlay.open .lightbox-card {
+      transform: scale(1);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(229, 195, 126, 0.6);
+      background: #2b0912;
+      color: var(--gold-bright);
+      font-size: 1.15rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      z-index: 3;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .lightbox-close:hover {
+      background: #4f1222;
+      transform: scale(1.08);
+    }
+
+    .lightbox-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      max-height: 62vh;
+      overflow: hidden;
+      border-radius: 6px;
+      background: #2b1018;
+    }
+
+    .lightbox-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(229, 195, 126, 0.5);
+      background: rgba(26, 6, 12, 0.68);
+      color: var(--gold-bright);
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+      z-index: 2;
+    }
+
+    .lightbox-nav:hover {
+      background: rgba(79, 18, 34, 0.9);
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .lightbox-prev {
+      left: 10px;
+    }
+
+    .lightbox-next {
+      right: 10px;
+    }
+
+    .lightbox-caption {
+      margin-top: 14px;
+      text-align: center;
+      font-family: var(--font-serif-ar);
+      font-size: 1.25rem;
       color: #3a1922;
       direction: rtl;
     }
@@ -800,7 +919,7 @@
       z-index: 40;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       padding: 7px 10px;
       border-radius: 10px; /* مربع/مستطيل بزوايا ناعمة غير دائرية */
       background: rgba(30, 7, 14, 0.78);
@@ -828,6 +947,15 @@
 
     .music-btn:hover {
       background: rgba(229, 195, 126, 0.26);
+    }
+
+    .volume-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      opacity: 0.9;
+      flex-shrink: 0;
     }
 
     .volume-slider {
@@ -879,6 +1007,9 @@
         width: 196px;
         padding: 10px 10px 15px;
       }
+      .lightbox-card {
+        width: min(82vw, 340px);
+      }
       .music-widget {
         bottom: 14px;
         left: 14px;
@@ -902,6 +1033,19 @@
 
   <!-- مشغل الصوت -->
   <audio id="bg-audio" loop preload="auto"></audio>
+
+  <!-- نافذة عرض الصورة المكبرة -->
+  <div class="lightbox-overlay" id="lightbox-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="lightbox-card" id="lightbox-card">
+      <button class="lightbox-close" id="lightbox-close" type="button" aria-label="إغلاق">×</button>
+      <div class="lightbox-img-wrap">
+        <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="السابقة">‹</button>
+        <img id="lightbox-img" src="" alt="" />
+        <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="التالية">›</button>
+      </div>
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+  </div>
 
   <main>
     <!-- 1. قسم العد التنازلي -->
@@ -975,7 +1119,7 @@
       <!-- 3. معرض الصور المعلق على الحبل -->
       <section id="gallery-section">
         <h2 class="section-heading">ذكريات السنة</h2>
-        <p class="section-sub">دوسي ععلي اي صوره عشان تقف وتشوفيها براحتك ولو عايزه يكمل لف دوسي برا اطار الصوره هيكمل لوحده</p>
+        <p class="section-sub">دوسي على الصورة لو عايزة تشوفيها بوضوح</p>
 
         <div class="clothesline-viewport" id="clothesline-viewport">
           <div class="clothesline-rope"></div>
@@ -1030,6 +1174,13 @@
         <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
       </svg>
     </button>
+    <span class="volume-icon" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </span>
     <input
       type="range"
       class="volume-slider"
@@ -1037,7 +1188,7 @@
       min="0"
       max="1"
       step="0.02"
-      value="0.55"
+      value="0.45"
       aria-label="مستوى الصوت"
     />
   </div>
@@ -1098,6 +1249,24 @@
 
     // تعبئة معرض الصور (مكرر مرتين لعمل حركة لانهائية متصلة)
     const marqueeTrack = document.getElementById("marquee-track");
+    const clotheslineViewport = document.getElementById("clothesline-viewport");
+    const lightboxOverlay = document.getElementById("lightbox-overlay");
+    const lightboxCard = document.getElementById("lightbox-card");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+    const lightboxClose = document.getElementById("lightbox-close");
+    const lightboxPrev = document.getElementById("lightbox-prev");
+    const lightboxNext = document.getElementById("lightbox-next");
+
+    let currentIndex = 0;
+    let isLightboxOpen = false;
+    let isDragging = false;
+    let dragMoved = false;
+    let dragStartX = 0;
+    let trackX = 0;
+    let halfWidth = 0;
+    const autoSpeed = 0.6; // سرعة اللف التلقائي لليمين
+
     const fallbackSvg =
       "data:image/svg+xml;charset=UTF-8," +
       encodeURIComponent(
@@ -1110,7 +1279,57 @@
         </svg>`
       );
 
-    function createPolaroid(item) {
+    function openLightbox(idx) {
+      currentIndex = (idx + CONFIG.memories.length) % CONFIG.memories.length;
+      const item = CONFIG.memories[currentIndex];
+      lightboxImg.src = item.src;
+      lightboxImg.alt = item.caption || "ذكرى";
+      lightboxImg.onerror = () => { lightboxImg.src = fallbackSvg; };
+      lightboxCaption.textContent = item.caption || "";
+      isLightboxOpen = true;
+      lightboxOverlay.classList.add("open");
+      lightboxOverlay.setAttribute("aria-hidden", "false");
+    }
+
+    function closeLightbox() {
+      isLightboxOpen = false;
+      lightboxOverlay.classList.remove("open");
+      lightboxOverlay.setAttribute("aria-hidden", "true");
+    }
+
+    lightboxClose.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeLightbox();
+    });
+
+    lightboxOverlay.addEventListener("click", (e) => {
+      if (e.target === lightboxOverlay) {
+        closeLightbox();
+      }
+    });
+
+    lightboxCard.addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+
+    lightboxPrev.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openLightbox(currentIndex - 1);
+    });
+
+    lightboxNext.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openLightbox(currentIndex + 1);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!isLightboxOpen) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") openLightbox(currentIndex - 1);
+      if (e.key === "ArrowRight") openLightbox(currentIndex + 1);
+    });
+
+    function createPolaroid(item, idx) {
       const figure = document.createElement("figure");
       figure.className = "polaroid";
 
@@ -1130,6 +1349,11 @@
       cap.className = "polaroid-caption";
       cap.textContent = item.caption || "";
 
+      figure.addEventListener("click", () => {
+        if (dragMoved) return;
+        openLightbox(idx);
+      });
+
       wrap.appendChild(img);
       figure.appendChild(pin);
       figure.appendChild(wrap);
@@ -1138,21 +1362,81 @@
     }
 
     // نضع المجموعة مرتين ليكتمل الـ Loop بدون أي فراغ
-    [...CONFIG.memories, ...CONFIG.memories].forEach((mem) => {
-      marqueeTrack.appendChild(createPolaroid(mem));
+    [...CONFIG.memories, ...CONFIG.memories].forEach((mem, i) => {
+      marqueeTrack.appendChild(createPolaroid(mem, i % CONFIG.memories.length));
     });
 
-    // إيقاف الحركة مؤقتاً عند اللمس على الموبايل
-    const clotheslineViewport = document.getElementById("clothesline-viewport");
-    clotheslineViewport.addEventListener("touchstart", () => {
-      clotheslineViewport.classList.add("paused");
+    function updateHalfWidth() {
+      halfWidth = marqueeTrack.scrollWidth / 2;
+      if (halfWidth > 0 && (trackX > 0 || trackX <= -halfWidth)) {
+        trackX = -halfWidth / 2;
+      }
+    }
+
+    function wrapTrackX() {
+      if (halfWidth <= 0) return;
+      while (trackX >= 0) trackX -= halfWidth;
+      while (trackX <= -halfWidth) trackX += halfWidth;
+    }
+
+    function animateMarquee() {
+      if (halfWidth === 0) {
+        updateHalfWidth();
+      }
+      if (!isLightboxOpen && !isDragging && halfWidth > 0) {
+        trackX += autoSpeed;
+        wrapTrackX();
+        marqueeTrack.style.transform = `translate3d(${trackX}px, 0, 0)`;
+      }
+      requestAnimationFrame(animateMarquee);
+    }
+
+    function startDrag(clientX) {
+      isDragging = true;
+      dragMoved = false;
+      dragStartX = clientX;
+      clotheslineViewport.classList.add("dragging");
+    }
+
+    function moveDrag(clientX) {
+      if (!isDragging) return;
+      const dx = clientX - dragStartX;
+      if (Math.abs(dx) > 4) dragMoved = true;
+      dragStartX = clientX;
+      trackX += dx;
+      wrapTrackX();
+      marqueeTrack.style.transform = `translate3d(${trackX}px, 0, 0)`;
+    }
+
+    function endDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      clotheslineViewport.classList.remove("dragging");
+      setTimeout(() => { dragMoved = false; }, 80);
+    }
+
+    clotheslineViewport.addEventListener("touchstart", (e) => {
+      startDrag(e.touches[0].clientX);
     }, { passive: true });
-    clotheslineViewport.addEventListener("touchend", () => {
-      clotheslineViewport.classList.remove("paused");
+    clotheslineViewport.addEventListener("touchmove", (e) => {
+      moveDrag(e.touches[0].clientX);
     }, { passive: true });
+    clotheslineViewport.addEventListener("touchend", endDrag, { passive: true });
+    clotheslineViewport.addEventListener("touchcancel", endDrag, { passive: true });
+
+    clotheslineViewport.addEventListener("mousedown", (e) => {
+      startDrag(e.clientX);
+    });
+    window.addEventListener("mousemove", (e) => {
+      moveDrag(e.clientX);
+    });
+    window.addEventListener("mouseup", endDrag);
+    window.addEventListener("resize", updateHalfWidth);
+
+    requestAnimationFrame(animateMarquee);
 
     /* =========================================================================
-       التحكم في الصوت والموسيقى
+       التحكم في الصوت والموسيقى (متوافق مع الموبايل عبر GainNode)
        ========================================================================= */
     const audio = document.getElementById("bg-audio");
     const musicToggle = document.getElementById("music-toggle");
@@ -1163,7 +1447,36 @@
     if (CONFIG.musicUrl) {
       audio.src = CONFIG.musicUrl;
     }
-    audio.volume = parseFloat(volumeSlider.value);
+
+    let audioCtx = null;
+    let gainNode = null;
+
+    function initWebAudio() {
+      if (audioCtx) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+        const source = audioCtx.createMediaElementSource(audio);
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = parseFloat(volumeSlider.value);
+        source.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+      } catch (err) {
+        audioCtx = null;
+        gainNode = null;
+      }
+    }
+
+    function applyVolume(val) {
+      const v = Math.max(0, Math.min(1, parseFloat(val)));
+      audio.volume = v;
+      if (gainNode) {
+        gainNode.gain.value = v;
+      }
+    }
+
+    applyVolume(volumeSlider.value);
 
     function updateMusicIcons(isPlaying) {
       iconPlay.style.display = isPlaying ? "none" : "block";
@@ -1172,6 +1485,10 @@
 
     musicToggle.addEventListener("click", () => {
       if (!CONFIG.musicUrl) return;
+      initWebAudio();
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
       if (audio.paused) {
         audio.play().then(() => updateMusicIcons(true)).catch(() => {});
       } else {
@@ -1181,7 +1498,10 @@
     });
 
     volumeSlider.addEventListener("input", (e) => {
-      audio.volume = parseFloat(e.target.value);
+      applyVolume(e.target.value);
+    });
+    volumeSlider.addEventListener("change", (e) => {
+      applyVolume(e.target.value);
     });
 
     /* =========================================================================
@@ -1242,6 +1562,10 @@
 
       // تشغيل الأغنية تلقائياً إن كان المتصفح يسمح بعد ضغطة المستخدم
       if (CONFIG.musicUrl) {
+        initWebAudio();
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
         audio.play().then(() => updateMusicIcons(true)).catch(() => {});
       }
 
@@ -1254,6 +1578,7 @@
         giftContent.classList.remove("section-hidden");
         requestAnimationFrame(() => {
           giftContent.classList.add("revealed");
+          updateHalfWidth();
         });
       }, 2800);
     }
@@ -1479,6 +1804,7 @@
       initStars();
       animateStars();
       animateFireworks();
+      updateHalfWidth();
     });
   </script>
 </body>
