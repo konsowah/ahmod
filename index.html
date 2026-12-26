@@ -744,7 +744,7 @@
       padding: 12px 28px;
       border-radius: 12px;
       cursor: pointer;
-      transition: all 0.35s ease;
+      transition: all 0.25s ease;
     }
 
     .btn-think:hover:not(:disabled) {
@@ -1318,6 +1318,34 @@
       "خلاص طالما الزوق مش نافع"
     ];
     let thinkClicks = 0;
+
+    // تحريك زر "هفكر" مسافة بسيطة (حوالي 2-3 سم) عند الاقتراب أو اللمس
+    let thinkOffsetX = 0;
+    let thinkOffsetY = 0;
+    function dodgeThinkButton() {
+      if (btnThink.disabled || btnThink.classList.contains("retired")) return;
+      const maxX = 48; // ~1.3 سم يمين أو يسار
+      const maxY = 38; // ~1 سم فوق أو تحت
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 28 + Math.random() * 20; // إزاحة بسيطة بين 28px و 48px
+      let nextX = thinkOffsetX + Math.cos(angle) * dist;
+      let nextY = thinkOffsetY + Math.sin(angle) * dist;
+
+      // الحفاظ على الزر قريب جداً من مكانه الأصلي
+      if (Math.abs(nextX) > maxX) nextX = -Math.sign(nextX) * (20 + Math.random() * 20);
+      if (Math.abs(nextY) > maxY) nextY = -Math.sign(nextY) * (15 + Math.random() * 18);
+
+      thinkOffsetX = nextX;
+      thinkOffsetY = nextY;
+      btnThink.style.transform = `translate(${thinkOffsetX}px, ${thinkOffsetY}px)`;
+    }
+
+    btnThink.addEventListener("mouseenter", dodgeThinkButton);
+    btnThink.addEventListener("touchstart", (e) => {
+      if (btnThink.disabled || btnThink.classList.contains("retired")) return;
+      e.preventDefault();
+      dodgeThinkButton();
+    }, { passive: false });
 
     btnThink.addEventListener("click", () => {
       if (thinkClicks < thinkMessages.length) {
