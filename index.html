@@ -178,6 +178,7 @@
     }
 
     .skip-btn {
+      display: none;
       margin-top: 38px;
       background: transparent;
       border: 1px solid rgba(229, 195, 126, 0.28);
@@ -1190,6 +1191,12 @@
     const giftContent = document.getElementById("gift-content");
     const celebrationOverlay = document.getElementById("celebration-overlay");
     const skipBtn = document.getElementById("skip-countdown-btn");
+
+    // إظهار زر المعاينة فقط لو الرابط فيه ?preview=1
+    const isPreviewMode = new URLSearchParams(window.location.search).get("preview") === "1";
+    if (isPreviewMode) {
+      skipBtn.style.display = "inline-block";
+    }
 
     const cdDays = document.getElementById("cd-days");
     const cdHours = document.getElementById("cd-hours");
