@@ -1215,18 +1215,18 @@
       // ضع هنا مسارات الـ 20 صورة الخاصة بك بدلاً من الروابط المؤقتة
       // مثال: { src: "photos/1.jpg", caption: "يناير" }
       memories: [
-        { src: "https://picsum.photos/seed/mem2027a/500/625", caption: "#1" },
-        { src: "https://picsum.photos/seed/mem2027b/500/625", caption: "#2" },
-        { src: "https://picsum.photos/seed/mem2027c/500/625", caption: "#3" },
-        { src: "https://picsum.photos/seed/mem2027d/500/625", caption: "#4" },
-        { src: "https://picsum.photos/seed/mem2027e/500/625", caption: "#5" },
-        { src: "https://picsum.photos/seed/mem2027f/500/625", caption: "#6" },
-        { src: "https://picsum.photos/seed/mem2027g/500/625", caption: "#7" },
-        { src: "https://picsum.photos/seed/mem2027h/500/625", caption: "#8" },
-        { src: "https://picsum.photos/seed/mem2027i/500/625", caption: "#9" },
-        { src: "https://picsum.photos/seed/mem2027j/500/625", caption: "#10" },
-        { src: "https://picsum.photos/seed/mem2027k/500/625", caption: "#11" },
-        { src: "https://picsum.photos/seed/mem2027l/500/625", caption: "#12" },
+        { src: "1.jpg", caption: "#1" },
+        { src: "2.jpg", caption: "#2" },
+        { src: "3.jpg", caption: "#3" },
+        { src: "4.jpg", caption: "#4" },
+        { src: "5.jpg", caption: "#5" },
+        { src: "6.jpg", caption: "#6" },
+        { src: "7.jpg", caption: "#7" },
+        { src: "8.jpg", caption: "#8" },
+        { src: "9.jpg", caption: "#9" },
+        { src: "10.jpg", caption: "#10" },
+        { src: "11.jpg", caption: "#11" },
+        { src: "12.jpg", caption: "#12" },
       ]
     };
 
@@ -1265,7 +1265,7 @@
     let dragStartX = 0;
     let trackX = 0;
     let halfWidth = 0;
-    const autoSpeed = 0.6; // سرعة اللف التلقائي لليمين
+    const autoSpeed = 0.95; // سرعة اللف التلقائي لليسار
 
     const fallbackSvg =
       "data:image/svg+xml;charset=UTF-8," +
@@ -1384,7 +1384,7 @@
         updateHalfWidth();
       }
       if (!isLightboxOpen && !isDragging && halfWidth > 0) {
-        trackX += autoSpeed;
+        trackX -= autoSpeed;
         wrapTrackX();
         marqueeTrack.style.transform = `translate3d(${trackX}px, 0, 0)`;
       }
