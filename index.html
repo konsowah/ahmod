@@ -135,7 +135,7 @@
       grid-template-columns: repeat(4, minmax(68px, 108px));
       gap: 12px;
       justify-content: center;
-      direction: ltr; /* لترتيب الأيام والساعات بشكل متناسق */
+      direction: ltr;
       margin-bottom: 28px;
     }
 
@@ -531,7 +531,7 @@
       width: 100%;
       overflow: hidden;
       padding: 28px 0 36px;
-      direction: ltr; /* مهم جداً عشان الحركة لليمين تكون ناعمة ومتصلة */
+      direction: ltr;
       cursor: grab;
       user-select: none;
       touch-action: pan-y;
@@ -541,7 +541,6 @@
       cursor: grabbing;
     }
 
-    /* الحبل المعلق بالأعلى مع لمبات إضاءة دافئة صغيرة */
     .clothesline-rope {
       position: absolute;
       top: 34px;
@@ -590,7 +589,6 @@
       50% { opacity: 1; transform: scale(1.15); }
     }
 
-    /* مسار الصور المتحرك لليمين تلقائياً (يُدار بـ JS للسحب والرجوع السلس) */
     .marquee-track {
       display: flex;
       width: max-content;
@@ -628,7 +626,6 @@
       z-index: 6;
     }
 
-    /* المشبك الذهبي الصغير أعلى كل صورة */
     .clothespin {
       position: absolute;
       top: -18px;
@@ -785,13 +782,8 @@
       transform: translateY(-50%) scale(1.06);
     }
 
-    .lightbox-prev {
-      left: 10px;
-    }
-
-    .lightbox-next {
-      right: 10px;
-    }
+    .lightbox-prev { left: 10px; }
+    .lightbox-next { right: 10px; }
 
     .lightbox-caption {
       margin-top: 14px;
@@ -910,6 +902,224 @@
     }
 
     /* =========================================
+       أيقونة المفاجأة بعد الضغط على "أكيد"
+       ========================================= */
+    .surprise-trigger-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 30px;
+    }
+
+    .surprise-trigger-wrap.show {
+      display: flex;
+      animation: fadeUp 0.8s ease 0.35s both;
+    }
+
+    .surprise-icon-btn {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      border: 1px solid rgba(229, 195, 126, 0.45);
+      background: radial-gradient(circle at 35% 25%, rgba(229, 195, 126, 0.2), rgba(45, 9, 19, 0.75));
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(229, 195, 126, 0.18);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      animation: softPulse 2.4s ease-in-out infinite;
+    }
+
+    .surprise-icon-btn:hover {
+      transform: translateY(-4px) scale(1.06);
+      border-color: var(--gold-bright);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 32px rgba(229, 195, 126, 0.32);
+    }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 18px rgba(229, 195, 126, 0.16); }
+      50% { box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 34px rgba(229, 195, 126, 0.38); }
+    }
+
+    .surprise-label {
+      margin-top: 12px;
+      font-family: var(--font-ar);
+      font-size: 1rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.02em;
+      opacity: 0.92;
+      cursor: pointer;
+    }
+
+    /* =========================================
+       شاشة البوكس الكاملة (بدون إطار) مع أنيميشن الفتح البطيء
+       ========================================= */
+    .box-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #140205;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+      overflow: hidden;
+    }
+
+    .box-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .box-close-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 90;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(229, 195, 126, 0.42);
+      background: rgba(20, 3, 7, 0.6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--gold-bright);
+      font-size: 1.35rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .box-close-btn:hover {
+      background: rgba(74, 14, 28, 0.85);
+      transform: scale(1.08);
+    }
+
+    .box-stage {
+      position: relative;
+      width: 100vw;
+      height: 100svh;
+      cursor: pointer;
+      overflow: hidden;
+      background: #140205;
+    }
+
+    .box-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      user-select: none;
+      pointer-events: none;
+      will-change: transform, opacity, clip-path, filter;
+    }
+
+    /* الطبقة المقفولة */
+    .box-closed {
+      z-index: 2;
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      transition:
+        opacity 1.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
+        transform 2.2s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 1.8s ease;
+    }
+
+    /* الطبقة المفتوحة */
+    .box-opened {
+      z-index: 1;
+      opacity: 0;
+      transform: scale(1.05) translateY(14px);
+      filter: brightness(0.65);
+      transition:
+        opacity 2.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s,
+        transform 2.4s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 2.2s ease 0.3s;
+    }
+
+    /* هالة ضوء ناعمة بتطلع من نص البوكس لحظة الفتح */
+    .box-light-glow {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        circle at 50% 42%,
+        rgba(255, 248, 225, 0.55) 0%,
+        rgba(246, 223, 171, 0.22) 22%,
+        rgba(229, 195, 126, 0.05) 45%,
+        transparent 68%
+      );
+      transform: scale(0.65);
+      transition: opacity 0.9s ease, transform 2.2s ease;
+    }
+
+    /* حالة التمهيد لحظة اللمس (أكنك بتمسك الغطاء) */
+    .box-stage.preparing .box-closed {
+      transform: scale(0.985) translateY(4px);
+    }
+
+    /* حالة الفتح البطيء */
+    .box-stage.is-opening .box-light-glow {
+      opacity: 1;
+      transform: scale(1.18);
+    }
+
+    .box-stage.is-open .box-closed {
+      opacity: 0;
+      transform: scale(1.04) translateY(-18px);
+      filter: brightness(1.15) blur(1.5px);
+    }
+
+    .box-stage.is-open .box-opened {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      filter: brightness(1);
+    }
+
+    .box-stage.is-open .box-light-glow {
+      opacity: 0;
+      transform: scale(1.4);
+      transition: opacity 1.8s ease 0.9s, transform 2.4s ease;
+    }
+
+    .box-hint {
+      position: fixed;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 85;
+      font-family: var(--font-ar);
+      font-size: 0.98rem;
+      color: var(--gold-bright);
+      background: rgba(20, 3, 7, 0.55);
+      border: 1px solid rgba(229, 195, 126, 0.28);
+      padding: 8px 20px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .box-hint.hide {
+      opacity: 0;
+      transform: translateX(-50%) translateY(10px);
+    }
+
+    /* =========================================
        5. ويدجت الموسيقى البسيط (مربع بزوايا ناعمة)
        ========================================= */
     .music-widget {
@@ -921,7 +1131,7 @@
       align-items: center;
       gap: 8px;
       padding: 7px 10px;
-      border-radius: 10px; /* مربع/مستطيل بزوايا ناعمة غير دائرية */
+      border-radius: 10px;
       background: rgba(30, 7, 14, 0.78);
       border: 1px solid rgba(229, 195, 126, 0.32);
       backdrop-filter: blur(10px);
@@ -1047,6 +1257,17 @@
     </div>
   </div>
 
+  <!-- شاشة البوكس والمفاجأة (بدون إطار) -->
+  <div class="box-modal" id="box-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <button class="box-close-btn" id="box-close-btn" type="button" aria-label="إغلاق">×</button>
+    <div class="box-stage" id="box-stage">
+      <img class="box-layer box-opened" id="box-opened-img" src="" alt="البوكس مفتوح" />
+      <img class="box-layer box-closed" id="box-closed-img" src="" alt="البوكس مقفول" />
+      <div class="box-light-glow"></div>
+    </div>
+    <div class="box-hint" id="box-hint">دوسي على البوكس عشان يتفتح</div>
+  </div>
+
   <main>
     <!-- 1. قسم العد التنازلي -->
     <section id="hero-section">
@@ -1080,7 +1301,7 @@
       </button>
     </section>
 
-    <!-- باقي أقسام الهدية (تظهر بعد انتهاء العد التنازلي أو تخطيه) -->
+    <!-- باقي أقسام الهدية -->
     <div id="gift-content" class="section-hidden">
       <!-- 2. قسم الظرف التفاعلي -->
       <section id="envelope-section">
@@ -1097,7 +1318,6 @@
 
           <!-- ورقة الرسالة -->
           <article class="letter-card" id="letter-card" aria-live="polite">
-            <!-- فيونكة نبيتي أنيقة في الزاوية -->
             <svg class="letter-ribbon" viewBox="0 0 100 100" fill="none" aria-hidden="true">
               <path d="M100 18 L82 0 L0 0 L0 0 Z" fill="transparent" />
               <path d="M22 -5 L105 78 L105 56 L44 -5 Z" fill="#6b162b" />
@@ -1156,20 +1376,31 @@
         <div class="final-confirmation" id="final-confirmation">
           كل سنة وإحنا سوا يا أجمل حاجة في حياتي
         </div>
+
+        <!-- أيقونة المفاجأة (SVG أنيقة بدون إيموجي) -->
+        <div class="surprise-trigger-wrap" id="surprise-trigger-wrap">
+          <button class="surprise-icon-btn" id="surprise-icon-btn" type="button" aria-label="دوسي هنا للمفاجأة">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="8" width="18" height="4" rx="1"></rect>
+              <path d="M12 8v13"></path>
+              <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path>
+              <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path>
+            </svg>
+          </button>
+          <span class="surprise-label" id="surprise-label">دوسي هنا للمفاجأة</span>
+        </div>
       </section>
 
       <footer>احموده بيموت ف رنونه🤍</footer>
     </div>
   </main>
 
-  <!-- 5. ويدجت الموسيقى البسيط (مربع بزوايا ناعمة أسفل اليسار) -->
+  <!-- 5. ويدجت الموسيقى البسيط -->
   <div class="music-widget" aria-label="التحكم في الموسيقى">
     <button class="music-btn" id="music-toggle" type="button" title="تشغيل / إيقاف" aria-label="تشغيل أو إيقاف الموسيقى">
-      <!-- أيقونة Play -->
       <svg id="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
         <path d="M8 5v14l11-7z" />
       </svg>
-      <!-- أيقونة Pause -->
       <svg id="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
         <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
       </svg>
@@ -1202,18 +1433,18 @@
       senderName: "احموده",
       targetDate: "2027-01-01T00:00:00",
 
-      // ضع رابط الأغنية MP3 هنا أو اسم الملف لو كان بجانب index.html مثل: "song.mp3"
       musicUrl: "song.mp3",
 
-      // سطور الرسالة التي تظهر داخل الظرف سطرًا بسطر
+      // مسار صورتي البوكس (المقفول والمفتوح) بجانب ملف index.html
+      boxClosedSrc: "70d1704b-9799-43ca-8deb-93b61fb3ac3d.webp",
+      boxOpenSrc: "WhatsApp Image 2026-12-28 at 8.45.57 PM.jpeg",
+
       letterLines: [
         "السنة دي جريت بسرعة بس أحلى ما فيها إنك كنتي فيها🫀",
         "شكراً على كل ضحكة ضحكناها مع بعض واتبسطنا♥️",
         "السنة الجديده بأذن الله تكون احلي واجمل من الي فات وتكون نجاح أن شاء الله🤍"
       ],
 
-      // ضع هنا مسارات الـ 20 صورة الخاصة بك بدلاً من الروابط المؤقتة
-      // مثال: { src: "photos/1.jpg", caption: "يناير" }
       memories: [
         { src: "1.jpg", caption: "#1" },
         { src: "2.jpg", caption: "#2" },
@@ -1237,6 +1468,8 @@
     document.getElementById("to-heading").textContent = `إلى ${CONFIG.recipientName}`;
     document.getElementById("letter-salutation").textContent = `${CONFIG.recipientName}،`;
     document.getElementById("letter-signature").textContent = CONFIG.senderName;
+    document.getElementById("box-closed-img").src = CONFIG.boxClosedSrc;
+    document.getElementById("box-opened-img").src = CONFIG.boxOpenSrc;
 
     // تعبئة سطور الرسالة
     const letterBody = document.getElementById("letter-body");
@@ -1247,7 +1480,7 @@
       letterBody.appendChild(p);
     });
 
-    // تعبئة معرض الصور (مكرر مرتين لعمل حركة لانهائية متصلة)
+    // تعبئة معرض الصور
     const marqueeTrack = document.getElementById("marquee-track");
     const clotheslineViewport = document.getElementById("clothesline-viewport");
     const lightboxOverlay = document.getElementById("lightbox-overlay");
@@ -1265,7 +1498,7 @@
     let dragStartX = 0;
     let trackX = 0;
     let halfWidth = 0;
-    const autoSpeed = 0.95; // سرعة اللف التلقائي لليسار
+    const autoSpeed = 0.95;
 
     const fallbackSvg =
       "data:image/svg+xml;charset=UTF-8," +
@@ -1297,36 +1530,20 @@
       lightboxOverlay.setAttribute("aria-hidden", "true");
     }
 
-    lightboxClose.addEventListener("click", (e) => {
-      e.stopPropagation();
-      closeLightbox();
-    });
-
-    lightboxOverlay.addEventListener("click", (e) => {
-      if (e.target === lightboxOverlay) {
-        closeLightbox();
-      }
-    });
-
-    lightboxCard.addEventListener("click", (e) => {
-      e.stopPropagation();
-    });
-
-    lightboxPrev.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openLightbox(currentIndex - 1);
-    });
-
-    lightboxNext.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openLightbox(currentIndex + 1);
-    });
+    lightboxClose.addEventListener("click", (e) => { e.stopPropagation(); closeLightbox(); });
+    lightboxOverlay.addEventListener("click", (e) => { if (e.target === lightboxOverlay) closeLightbox(); });
+    lightboxCard.addEventListener("click", (e) => { e.stopPropagation(); });
+    lightboxPrev.addEventListener("click", (e) => { e.stopPropagation(); openLightbox(currentIndex - 1); });
+    lightboxNext.addEventListener("click", (e) => { e.stopPropagation(); openLightbox(currentIndex + 1); });
 
     document.addEventListener("keydown", (e) => {
-      if (!isLightboxOpen) return;
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") openLightbox(currentIndex - 1);
-      if (e.key === "ArrowRight") openLightbox(currentIndex + 1);
+      if (isLightboxOpen) {
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") openLightbox(currentIndex - 1);
+        if (e.key === "ArrowRight") openLightbox(currentIndex + 1);
+      } else if (boxModal.classList.contains("open") && e.key === "Escape") {
+        closeBoxModal();
+      }
     });
 
     function createPolaroid(item, idx) {
@@ -1361,7 +1578,6 @@
       return figure;
     }
 
-    // نضع المجموعة مرتين ليكتمل الـ Loop بدون أي فراغ
     [...CONFIG.memories, ...CONFIG.memories].forEach((mem, i) => {
       marqueeTrack.appendChild(createPolaroid(mem, i % CONFIG.memories.length));
     });
@@ -1380,9 +1596,7 @@
     }
 
     function animateMarquee() {
-      if (halfWidth === 0) {
-        updateHalfWidth();
-      }
+      if (halfWidth === 0) updateHalfWidth();
       if (!isLightboxOpen && !isDragging && halfWidth > 0) {
         trackX -= autoSpeed;
         wrapTrackX();
@@ -1415,28 +1629,19 @@
       setTimeout(() => { dragMoved = false; }, 80);
     }
 
-    clotheslineViewport.addEventListener("touchstart", (e) => {
-      startDrag(e.touches[0].clientX);
-    }, { passive: true });
-    clotheslineViewport.addEventListener("touchmove", (e) => {
-      moveDrag(e.touches[0].clientX);
-    }, { passive: true });
+    clotheslineViewport.addEventListener("touchstart", (e) => { startDrag(e.touches[0].clientX); }, { passive: true });
+    clotheslineViewport.addEventListener("touchmove", (e) => { moveDrag(e.touches[0].clientX); }, { passive: true });
     clotheslineViewport.addEventListener("touchend", endDrag, { passive: true });
     clotheslineViewport.addEventListener("touchcancel", endDrag, { passive: true });
-
-    clotheslineViewport.addEventListener("mousedown", (e) => {
-      startDrag(e.clientX);
-    });
-    window.addEventListener("mousemove", (e) => {
-      moveDrag(e.clientX);
-    });
+    clotheslineViewport.addEventListener("mousedown", (e) => { startDrag(e.clientX); });
+    window.addEventListener("mousemove", (e) => { moveDrag(e.clientX); });
     window.addEventListener("mouseup", endDrag);
     window.addEventListener("resize", updateHalfWidth);
 
     requestAnimationFrame(animateMarquee);
 
     /* =========================================================================
-       التحكم في الصوت والموسيقى (متوافق مع الموبايل عبر GainNode)
+       التحكم في الصوت والموسيقى
        ========================================================================= */
     const audio = document.getElementById("bg-audio");
     const musicToggle = document.getElementById("music-toggle");
@@ -1471,9 +1676,7 @@
     function applyVolume(val) {
       const v = Math.max(0, Math.min(1, parseFloat(val)));
       audio.volume = v;
-      if (gainNode) {
-        gainNode.gain.value = v;
-      }
+      if (gainNode) gainNode.gain.value = v;
     }
 
     applyVolume(volumeSlider.value);
@@ -1497,12 +1700,8 @@
       }
     });
 
-    volumeSlider.addEventListener("input", (e) => {
-      applyVolume(e.target.value);
-    });
-    volumeSlider.addEventListener("change", (e) => {
-      applyVolume(e.target.value);
-    });
+    volumeSlider.addEventListener("input", (e) => applyVolume(e.target.value));
+    volumeSlider.addEventListener("change", (e) => applyVolume(e.target.value));
 
     /* =========================================================================
        العد التنازلي + شاشة الاحتفال + الألعاب النارية
@@ -1512,11 +1711,8 @@
     const celebrationOverlay = document.getElementById("celebration-overlay");
     const skipBtn = document.getElementById("skip-countdown-btn");
 
-    // إظهار زر المعاينة فقط لو الرابط فيه ?preview=1
     const isPreviewMode = new URLSearchParams(window.location.search).get("preview") === "1";
-    if (isPreviewMode) {
-      skipBtn.style.display = "inline-block";
-    }
+    if (isPreviewMode) skipBtn.style.display = "inline-block";
 
     const cdDays = document.getElementById("cd-days");
     const cdHours = document.getElementById("cd-hours");
@@ -1560,7 +1756,6 @@
       unlocked = true;
       clearInterval(countdownTimer);
 
-      // تشغيل الأغنية تلقائياً إن كان المتصفح يسمح بعد ضغطة المستخدم
       if (CONFIG.musicUrl) {
         initWebAudio();
         if (audioCtx && audioCtx.state === "suspended") {
@@ -1585,9 +1780,7 @@
 
     skipBtn.addEventListener("click", unlockGift);
     updateCountdown();
-    if (!unlocked) {
-      countdownTimer = setInterval(updateCountdown, 1000);
-    }
+    if (!unlocked) countdownTimer = setInterval(updateCountdown, 1000);
 
     /* =========================================================================
        تفاعل فتح الظرف والرسالة
@@ -1607,17 +1800,13 @@
       setTimeout(() => {
         envelope.classList.add("hidden-env");
         letterCard.classList.add("visible");
-        requestAnimationFrame(() => {
-          letterCard.classList.add("animate-in");
-        });
+        requestAnimationFrame(() => letterCard.classList.add("animate-in"));
 
         const lines = letterCard.querySelectorAll(".letter-line");
         lines.forEach((line, idx) => {
           setTimeout(() => line.classList.add("show"), 450 + idx * 750);
         });
-        setTimeout(() => {
-          letterSignature.classList.add("show");
-        }, 450 + lines.length * 750 + 250);
+        setTimeout(() => letterSignature.classList.add("show"), 450 + lines.length * 750 + 250);
       }, 900);
     }
 
@@ -1630,12 +1819,15 @@
     });
 
     /* =========================================================================
-       السؤال الأخير (أكيد / هفكر)
+       السؤال الأخير (أكيد / هفكر) + أيقونة المفاجأة
        ========================================================================= */
     const btnYes = document.getElementById("btn-yes");
     const btnThink = document.getElementById("btn-think");
     const helper = document.getElementById("question-helper");
     const confirmation = document.getElementById("final-confirmation");
+    const surpriseTriggerWrap = document.getElementById("surprise-trigger-wrap");
+    const surpriseIconBtn = document.getElementById("surprise-icon-btn");
+    const surpriseLabel = document.getElementById("surprise-label");
 
     const thinkMessages = [
       "دوسي اكيد يبتت",
@@ -1644,19 +1836,17 @@
     ];
     let thinkClicks = 0;
 
-    // تحريك زر "هفكر" مسافة بسيطة (حوالي 2-3 سم) عند الاقتراب أو اللمس
     let thinkOffsetX = 0;
     let thinkOffsetY = 0;
     function dodgeThinkButton() {
       if (btnThink.disabled || btnThink.classList.contains("retired")) return;
-      const maxX = 48; // ~1.3 سم يمين أو يسار
-      const maxY = 38; // ~1 سم فوق أو تحت
+      const maxX = 48;
+      const maxY = 38;
       const angle = Math.random() * Math.PI * 2;
-      const dist = 28 + Math.random() * 20; // إزاحة بسيطة بين 28px و 48px
+      const dist = 28 + Math.random() * 20;
       let nextX = thinkOffsetX + Math.cos(angle) * dist;
       let nextY = thinkOffsetY + Math.sin(angle) * dist;
 
-      // الحفاظ على الزر قريب جداً من مكانه الأصلي
       if (Math.abs(nextX) > maxX) nextX = -Math.sign(nextX) * (20 + Math.random() * 20);
       if (Math.abs(nextY) > maxY) nextY = -Math.sign(nextY) * (15 + Math.random() * 18);
 
@@ -1687,8 +1877,66 @@
     btnYes.addEventListener("click", () => {
       helper.textContent = "";
       confirmation.classList.add("show");
+      surpriseTriggerWrap.classList.add("show");
       btnThink.style.display = "none";
       launchFireworksBurst(7);
+    });
+
+    /* =========================================================================
+       تفاعل شاشة البوكس (فتح بطيء وناعم)
+       ========================================================================= */
+    const boxModal = document.getElementById("box-modal");
+    const boxStage = document.getElementById("box-stage");
+    const boxCloseBtn = document.getElementById("box-close-btn");
+    const boxHint = document.getElementById("box-hint");
+    let boxOpened = false;
+    let boxAnimating = false;
+
+    function openBoxModal() {
+      boxOpened = false;
+      boxAnimating = false;
+      boxStage.classList.remove("preparing", "is-opening", "is-open");
+      boxHint.classList.remove("hide");
+      boxModal.classList.add("open");
+      boxModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeBoxModal() {
+      boxModal.classList.remove("open");
+      boxModal.setAttribute("aria-hidden", "true");
+    }
+
+    function triggerBoxOpen() {
+      if (boxOpened || boxAnimating) return;
+      boxAnimating = true;
+      boxHint.classList.add("hide");
+
+      // 1) لمسة تمهيدية بسيطة
+      boxStage.classList.add("preparing");
+
+      // 2) بدء إضاءة الفتح والانتقال البطيء الناعم
+      setTimeout(() => {
+        boxStage.classList.remove("preparing");
+        boxStage.classList.add("is-opening");
+
+        requestAnimationFrame(() => {
+          boxStage.classList.add("is-open");
+        });
+
+        setTimeout(() => {
+          boxOpened = true;
+          boxAnimating = false;
+          launchFireworksBurst(4);
+        }, 1200);
+      }, 240);
+    }
+
+    surpriseIconBtn.addEventListener("click", openBoxModal);
+    surpriseLabel.addEventListener("click", openBoxModal);
+    boxStage.addEventListener("click", triggerBoxOpen);
+    boxCloseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeBoxModal();
     });
 
     /* =========================================================================
@@ -1809,3 +2057,6 @@
   </script>
 </body>
 </html>
+```[cite: 1, 2, 3]
+
+لو حابب تبطّأ سرعة الفتح أكتر أو تغير شكل الهالة الضوئية أو الأيقونة، قولّي وأظبطهالك فوراً.
