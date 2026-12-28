@@ -41,6 +41,13 @@
 
     html {
       scroll-behavior: smooth;
+      scrollbar-width: none; /* Firefox */
+      -ms-overflow-style: none; /* IE and Edge */
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none; /* Chrome, Safari, Opera */
     }
 
     body {
@@ -53,6 +60,8 @@
         linear-gradient(180deg, #2a0812 0%, #1d060d 45%, #140409 100%);
       background-attachment: fixed;
       overflow-x: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
       line-height: 1.7;
     }
 
@@ -967,7 +976,7 @@
       justify-content: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.55s ease;
+      transition: opacity 0.6s ease;
       overflow: hidden;
     }
 
@@ -1024,27 +1033,27 @@
       will-change: transform, opacity, clip-path, filter;
     }
 
-    /* الطبقة المقفولة */
+    /* الطبقة المقفولة (أبطأ سنة بسيطة) */
     .box-closed {
       z-index: 2;
       opacity: 1;
       transform: scale(1) translateY(0);
       transition:
-        opacity 1.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
-        transform 2.2s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 1.8s ease;
+        opacity 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s,
+        transform 2.7s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 2.3s ease;
     }
 
-    /* الطبقة المفتوحة */
+    /* الطبقة المفتوحة (أبطأ سنة بسيطة) */
     .box-opened {
       z-index: 1;
       opacity: 0;
       transform: scale(1.05) translateY(14px);
       filter: brightness(0.65);
       transition:
-        opacity 2.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s,
-        transform 2.4s cubic-bezier(0.16, 1, 0.3, 1),
-        filter 2.2s ease 0.3s;
+        opacity 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
+        transform 2.9s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 2.6s ease 0.35s;
     }
 
     /* هالة ضوء ناعمة بتطلع من نص البوكس لحظة الفتح */
@@ -1062,10 +1071,10 @@
         transparent 68%
       );
       transform: scale(0.65);
-      transition: opacity 0.9s ease, transform 2.2s ease;
+      transition: opacity 1.1s ease, transform 2.6s ease;
     }
 
-    /* حالة التمهيد لحظة اللمس (أكنك بتمسك الغطاء) */
+    /* حالة التمهيد لحظة اللمس */
     .box-stage.preparing .box-closed {
       transform: scale(0.985) translateY(4px);
     }
@@ -1091,7 +1100,7 @@
     .box-stage.is-open .box-light-glow {
       opacity: 0;
       transform: scale(1.4);
-      transition: opacity 1.8s ease 0.9s, transform 2.4s ease;
+      transition: opacity 2.1s ease 1.1s, transform 2.8s ease;
     }
 
     .box-hint {
@@ -1261,8 +1270,8 @@
   <div class="box-modal" id="box-modal" aria-hidden="true" role="dialog" aria-modal="true">
     <button class="box-close-btn" id="box-close-btn" type="button" aria-label="إغلاق">×</button>
     <div class="box-stage" id="box-stage">
-      <img class="box-layer box-opened" id="box-opened-img" src="" alt="البوكس مفتوح" />
-      <img class="box-layer box-closed" id="box-closed-img" src="" alt="البوكس مقفول" />
+      <img class="box-layer box-opened" id="box-opened-img" src="" alt="" />
+      <img class="box-layer box-closed" id="box-closed-img" src="" alt="" />
       <div class="box-light-glow"></div>
     </div>
     <div class="box-hint" id="box-hint">دوسي على البوكس عشان يتفتح</div>
@@ -1927,8 +1936,8 @@
           boxOpened = true;
           boxAnimating = false;
           launchFireworksBurst(4);
-        }, 1200);
-      }, 240);
+        }, 1500);
+      }, 280);
     }
 
     surpriseIconBtn.addEventListener("click", openBoxModal);
@@ -2057,6 +2066,3 @@
   </script>
 </body>
 </html>
-```[cite: 1, 2, 3]
-
-لو حابب تبطّأ سرعة الفتح أكتر أو تغير شكل الهالة الضوئية أو الأيقونة، قولّي وأظبطهالك فوراً.
